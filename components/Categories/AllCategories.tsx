@@ -14,23 +14,18 @@ interface CategoryData {
 interface CategoryProps {}
 
 const AllCategories: React.FC<CategoryProps> = async () => {
-  let categories: any = null;
-  try {
-    categories = await collectionService.getCategories();
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    return null; // Handle error gracefully
-  }
+  const categories = await collectionService.getCategories().catch((err) => {
+    console.error("Error fetching categories:", err);
+    return null;
+  });
 
-  if (!categories.success || !categories) {
-    return null;
-  }
-  const activeCategories = categories?.data?.filter(
-    (item: any) => item.status === "true"
-  );
-  if (categories.length === 0 || activeCategories.length === 0) {
-    return null;
-  }
+  console.log(categories, "Category data");
+
+  if (!categories?.success) return null;
+
+  const activeCategories =
+    categories.data?.filter((item: any) => item.status === "true") || [];
+  if (!activeCategories.length) return null;
 
   return (
     <div className="templateContainer py-6 md:py-8 lg:py-12 space-y-6">
@@ -56,7 +51,7 @@ const AllCategories: React.FC<CategoryProps> = async () => {
               <Image
                 height={300}
                 width={300}
-                src={`${process.env.BACKBLAZE_URL}/${item.image}`}
+                src={`${process.env.R2_PUBLIC_URL}/${item.image}`}
                 alt="cat"
                 className="h-full w-full object-contain group-hover:scale-105 transition-all ease-in-out duration-300 cursor-pointer"
               />

@@ -6,18 +6,17 @@ import { bannerService } from "@/services/bannerService";
 import ImageWithFallback from "../Image/Fallbackimage";
 
 const BannerWrapper = async () => {
-  let data: any = null;
-  try {
-    data = await bannerService.getBanners();
-  } catch (error) {
-    console.error("Error fetching banners:", error);
+  const data = await bannerService.getBanners().catch((err) => {
+    console.error("Error fetching banners:", err);
     return null;
-  }
-  if (!data.success || !data) {
-    return null;
-  }
+  });
+
+  console.log(data, "Banner data");
+
+  if (!data?.success) return null;
 
   const { desktopbanner, desktopvideo, mobilebanner, mobilevideo } = data.data;
+
   const OPTIONS: EmblaOptionsType = { loop: true, duration: 40 };
 
   if (data.data.layout_mode === "grid") {
